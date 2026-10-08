@@ -1,0 +1,175 @@
+---
+title: 'Stats 250: Lab 5 Resources'
+author: "Instructional Team"
+date: "`r Sys.Date()`"
+geometry: margin=0.50in
+output:
+  pdf_document:
+    toc: true
+    toc_depth: 3
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+\newpage
+
+## Learning Objectives
+
+1. Review previously used functions
+2. Learn to construct a confidence interval using `t.test()`
+
+
+***
+
+
+## Review
+
+Hypothesis tests can tell us whether there’s evidence against a specific null value, but they don’t tell us which other values might actually make sense given the data. To overcome this limitation, we use a confidence interval. 
+
+A confidence interval provides a whole range of plausible values for the parameter, not just a single decision about one value.
+
+
+***
+
+
+## Load Packages
+
+Before we get started, be sure to load the following packages. 
+
+```{r load_packages, message = FALSE, warning = FALSE}
+library(ggplot2)
+```
+
+
+\newpage
+
+
+## Numerical Summaries and Histograms (Review from Lab 3 and Lab 4)
+
+The National Health and Nutrition Examination Survey (NHANES) is a program of studies designed to assess the health and nutritional status of adults and children in the United States. Data for a random sample of US adults (aged 18+) can be found below: 
+
+```{r read_nhanes}
+nhanes <- read.csv("nhanes_sample.csv")
+```
+
+```{r preview_nhanes}
+head(nhanes)
+```
+
+This specific NHANES data set includes the following variables:
+
+- `height`: height (in cm)
+- `weight`: weight (in kg)
+- `BMI`: body mass index (in kg/m^2)
+- `arm`: arm circumference (in cm)
+- `chol`: cholesterol level (in mg)
+- `iron`: iron level (in mg)
+- `hgb`: hemoglobin (in g/deciliter)
+- `caffeine`: daily caffeine intake (in mg)
+- `rbcc`: red blood cell count (in millions of cells/microliter)
+- `wbcc`: white blood cell count (in millions of cells/microliter)
+
+Suppose we are interested in analyzing the daily caffeine intake of US adults using this data set. 
+
+To provide a six-number summary of this *quantitative* variable, we can use the `summary()` function:
+
+```{r summary_example}
+summary(nhanes$caffeine)
+```
+
+As we learned back in back in Lab 1, there are several other functions that could be helpful in summarizing a *quantitative* variable (including `mean()`, `median()`, `sd()`, `min()`, `max()`, `quantile()`, etc.).
+
+We can also visualize the distribution of a quantitative variable by creating a histogram. The `ggplot()` function (from the `ggplot2` package) is a very helpful tool for creating powerful graphics. The code for creating a histogram of daily caffeine intake would look like this:
+
+```{r histogram_example}
+ggplot(data = nhanes, aes(x = caffeine)) + 
+  
+  geom_histogram(bins = 9,
+                 color = "black",
+                 fill = "white") +
+  
+  labs(title = "Histogram of Daily Caffeine Intake",
+       subtitle = "(for a sample of 82 NHANES participants)",
+       x = "Daily Caffeine Intake (in mg)",
+       y = "Frequency")
+```
+
+Let's break down the code above:
+
+1. The first line of code specifies the variable that we wish to plot (`caffeine`) and the data set in which that variable exists (`nhanes`). 
+
+2. The second section of code specifies the "geometric object" (or type of plot we wish to create). Each of these geometric objects will have their own arguments to specify. In the code above, the number of bins was specified (`bins`) - as well as the outline (`color`) and fill (`fill`) colors of the bins.
+
+3. The last section of code specifies the labels of the plot. Each label must be provided in a set of quotes.  
+
+There is quite a bit going on with this code! Remember, you will always be provided examples that you can copy, paste, and edit. With the `ggplot()` function, be especially careful with commas, parentheses, quotes, and plus signs! 
+
+**Number of Bins:** When specifying the number of `bins`, we want to provide a number that isn't too small or too large. A good rule of thumb is to use a number close to the square root of the number of plotted observations: sqrt(n).
+
+
+\newpage
+
+
+## Hypothesis Tests for mu (Review from Lab 3 and Lab 4)
+
+Ten years ago, the average daily caffeine intake for US adults was reported to be 148 mg. Suppose we wanted to assess if this mean has changed. 
+
+To run a hypothesis test for a population mean, we can use the `t.test()` function in R. The code would look like this:
+
+```{r hypothesis_test_example}
+t.test(nhanes$caffeine, mu = 148, alternative = "two.sided")
+```
+
+The required arguments of the `t.test()` function are:
+
+- `dataset$variable`: the sample data
+- `mu`: the *hypothesized* mean (from the null hypothesis)
+- `alternative`: the direction of the alternative hypothesis ("greater", "less", or "two.sided")
+
+The output provides us with:
+
+- the observed t-test statistic, degrees of freedom, and corresponding p-value
+- the alternative hypothesis that was tested
+- a 95% confidence interval (this can be ignored)
+- the sample estimate (mu_hat)
+
+
+\newpage
+
+
+## Confidence Intervals for mu (New!)
+
+To construct a confidence interval in R, we use the `t.test()` function. Instead of specifying a null value (mu) and an alternative direction (alternative), we only need to specify the level of confidence we wish to use.
+
+If we wanted to estimate the average daily caffeine intake using the `nhanes` sample data, we could create a 95% confidence interval using the following code:
+
+```{r confidence_interval_example}
+t.test(nhanes$caffeine, conf.level = 0.95)
+```
+
+The required arguments of the `t.test()` function are:
+
+- `dataset$variable`: the sample data
+- `conf.level`: the desired level of confidence
+
+The output provides us with:
+
+- the observed t-test statistic, degrees of freedom, and corresponding p-value*
+- the alternative hypothesis that was tested*
+- a 95% confidence interval
+- the sample estimate (mu_hat)
+
+*Note: we should ignore the test results! We did not specify a null value or an alternative direction - so the hypothesis test results are irrelevant.
+
+ 
+\newpage
+
+
+## Lecture Summary and Lab Assignment
+
+Refer to Lecture 10 for additional information on confidence intervals. You can find the lecture summaries for this topic in your Lab 5 Files.  
+
+Click on the file titled `Lab5_Assignment.Rmd` in the bottom right window to open up the assignment for today.
+
